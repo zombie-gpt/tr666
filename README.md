@@ -1,7 +1,7 @@
 
 # Hello! #
 
-*[]-[][][]D - []-[](][)[]D*
+* []-[] [] []D  []-[] (][) []D *
 
 ## []-[] [] []D - []-[] (][) []D ##
 
@@ -13,7 +13,12 @@ TR-666 ALIEN IDM
 
 "THIS...IS.GOING...TO...MAKE.YOU.FREAK"
 
-/ [Ssh-shh!] ?
+// [Ssh-shh!] //
 
-STAY TUNED
+STAY TUNED!
 
+**more info soon!**
+
+</>
+
+[END]
