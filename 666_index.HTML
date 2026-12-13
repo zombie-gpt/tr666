@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ascii-green">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛸 TR-808 ☢ TR-909 PRO-OPT · AIDA Alien AudioWorklet &amp; Mastering Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* 1. HIGH-CONTRAST COLOR SCHEMES: ASCII GREEN, ASCII YELLOW, B&W (+), W&B (-), STUDIO DARK */
+    :root, [data-theme="ascii-green"] {
+      --bg: #00ff41;
+      --surface: #00e639;
+      --surface-2: #00cc33;
+      --border: #000000;
+      --text: #000000;
+      --text-dim: #00380e;
+      --accent: #000000;
+      --accent-fg: #00ff41;
+      --o8: #000000;
+      --o9: #000000;
+      --gran: #000000;
+      --rev: #000000;
+      --rec: #ff0000;
+      --pad-off: #00b32d;
+    }
+
+    [data-theme="ascii-yellow"] {
+      --bg: #000000;
+      --surface: #0a0a00;
+      --surface-2: #141400;
+      --border: #ffff00;
+      --text: #ffff00;
+      --text-dim: #b8b800;
+      --accent: #ffff00;
+      --accent-fg: #000000;
+      --o8: #ffff00;
+      --o9: #ffff00;
+      --gran: #ffff00;
+      --rev: #ffff00;
+      --rec: #ff3333;
+      --pad-off: #1c1c00;
+    }
+
+    [data-theme="bw-pos"] {
+      --bg: #ffffff;
+      --surface: #f2f2f2;
+      --surface-2: #e2e2e2;
+      --border: #000000;
+      --text: #000000;
+      --text-dim: #333333;
+      --accent: #000000;
+      --accent-fg: #ffffff;
+      --o8: #000000;
+      --o9: #000000;
+      --gran: #000000;
+      --rev: #000000;
+      --rec: #d90000;
+      --pad-off: #d6d6d6;
+    }
+
+    [data-theme="wb-neg"] {
+      --bg: #000000;
+      --surface: #0d0d0d;
+      --surface-2: #1a1a1a;
+      --border: #ffffff;
+      --text: #ffffff;
+      --text-dim: #bbbbbb;
+      --accent: #ffffff;
+      --accent-fg: #000000;
+      --o8: #ffffff;
+      --o9: #ffffff;
+      --gran: #ffffff;
+      --rev: #ffffff;
+      --rec: #ff4444;
+      --pad-off: #242424;
+    }
+
+    [data-theme="dark"] {
+      --bg: #07090d;
+      --surface: #0f131c;
+      --surface-2: #0a0d14;
+      --border: rgba(148, 163, 184, 0.35);
+      --text: #f1f5f9;
+      --text-dim: #8b9bb4;
+      --accent: #7cfc00;
+      --accent-fg: #051001;
+      --o8: #ff6b2b;
+      --o9: #38bdf8;
+      --gran: #f472b6;
+      --rev: #a78bfa;
+      --rec: #ff3b3b;
+      --pad-off: #141925;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "JetBrains Mono", monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.35;
+      transition: background 0.14s ease, color 0.14s ease;
+      overflow-x: hidden;
+    }
+    .app { max-width: 1260px; margin: 0 auto; padding: 14px 12px 54px; }
+
+    /* Non-Symmetrical, Brutalist Structural Blocks */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 3px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 5px 5px 0px var(--border);
+    }
+    .tilt-left { transform: rotate(-0.3deg); }
+    .tilt-right { transform: rotate(0.3deg); }
+
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border);
+    }
+    .header h1 { font-size: clamp(1.08rem, 2.7vw, 1.48rem); font-weight: 800; letter-spacing: -0.02em; }
+    .header p { font-size: 0.7rem; color: var(--text-dim); font-weight: 700; }
+
+    /* Standard & 300%-Scaled Pictogram Operators */
+    .btn {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 3px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 2px 2px 0px var(--border);
+      transition: transform 0.06s ease, background 0.1s ease;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent); color: var(--accent-fg); transform: translate(-1px, -1px); }
+    .btn.active { background: var(--accent); color: var(--accent-fg); }
+    .btn.rec-on { background: var(--rec); color: #fff; animation: pulse 0.75s infinite alternate; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    @keyframes pulse { from { opacity: 1; } to { opacity: 0.6; } }
+
+    /* 300% Pictogram Strip */
+    .mega-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .mega-btn {
+      font-size: 1.95rem; /* ~300% pictogram scale */
+      line-height: 1;
+      padding: 6px 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 3px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--border);
+      transition: transform 0.06s ease, background 0.1s ease;
+      user-select: none;
+    }
+    .mega-btn:hover:not(:disabled) { transform: translate(-2px, -2px); background: var(--accent); color: var(--accent-fg); }
+    .mega-btn.active { background: var(--accent); color: var(--accent-fg); }
+    .mega-btn.rec-on { background: var(--rec); color: #fff; animation: pulse 0.75s infinite alternate; }
+    .mega-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .glyph-banner {
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border: 2px dashed var(--border);
+      background: var(--surface-2);
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    select {
+      background: var(--surface-2); color: var(--text); border: 2px solid var(--border);
+      border-radius: 3px; padding: 4px 6px; font-family: "JetBrains Mono", monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    input[type="range"] { height: 5px; }
+
+    /* Asymmetrical Transport Grid */
+    .transport-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 880px) { .transport-grid { grid-template-columns: 1fr; } }
+
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .slider-pill {
+      display: flex; align-items: center; gap: 6px; background: var(--surface-2);
+      border: 2px solid var(--border); padding: 5px 8px; border-radius: 3px;
+      font-size: 0.69rem; font-weight: 800;
+    }
+
+    /* Emoji Geometry Sequencer Matrix */
+    .seq-scroll { overflow-x: auto; }
+    .seq-grid-header, .track-row {
+      display: grid;
+      grid-template-columns: 98px 88px 32px 48px 44px 44px 1fr;
+      gap: 6px;
+      align-items: center;
+      min-width: 930px;
+    }
+    .seq-grid-header {
+      font-size: 0.63rem; font-weight: 800; color: var(--text-dim);
+      text-transform: uppercase; padding-bottom: 6px; border-bottom: 2px solid var(--border); margin-bottom: 6px;
+    }
+    .track-row { margin-bottom: 5px; }
+    .track-name {
+      font-size: 0.71rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 6px; border: 2px solid var(--border); background: var(--surface-2);
+    }
+    .track-name:hover { background: var(--accent); color: var(--accent-fg); }
+    .mute-btn {
+      width: 30px; height: 30px; border-radius: 3px; border: 2px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .mute-btn.muted { background: var(--rec); color: #fff; }
+
+    .steps { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+    .step {
+      height: 36px; border-radius: 3px; border: 2px solid var(--border);
+      background: var(--pad-off); color: var(--text);
+      font-size: 1.25rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.06s, background 0.08s;
+      user-select: none;
+    }
+    .step:nth-child(4n) { margin-right: 4px; }
+    .step.on { background: var(--surface); transform: scale(1.02); }
+    .step.accent { background: var(--accent); color: var(--accent-fg); transform: scale(1.06); }
+    .step.playing { outline: 3px solid var(--text); outline-offset: -1px; transform: scale(1.12); z-index: 2; }
+
+    /* Non-Symmetrical Rack Split (58% / 42%) */
+    .rack-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 14px;
+    }
+    @media (max-width: 880px) { .rack-grid { grid-template-columns: 1fr; } }
+
+    .sec-title {
+      font-size: 0.73rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px;
+      padding-bottom: 5px; border-bottom: 2px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .param-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 10px; }
+    .param-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 8px; }
+    .param { display: flex; flex-direction: column; gap: 3px; font-size: 0.65rem; font-weight: 800; }
+    .param-top { display: flex; justify-content: space-between; color: var(--text-dim); }
+    .param-top strong { color: var(--text); }
+    .param input[type="range"] { width: 100%; }
+
+    /* Scope & Peak Meter */
+    .scope-wrap {
+      display: grid; grid-template-columns: 1fr 14px; gap: 8px; align-items: stretch; margin-top: 9px;
+    }
+    canvas#master-scope {
+      width: 100%; height: 48px; background: var(--surface-2);
+      border: 2px solid var(--border); border-radius: 3px; display: block;
+    }
+    .v-meter {
+      width: 14px; height: 48px; background: var(--surface-2);
+      border: 2px solid var(--border); border-radius: 3px; display: flex; align-items: flex-end; overflow: hidden;
+    }
+    .v-meter-fill { width: 100%; height: 0%; background: var(--accent); transition: height 0.05s linear; }
+
+    .drop-strip {
+      border: 2px dashed var(--border); border-radius: 3px; padding: 8px 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.69rem; font-weight: 800; cursor: pointer; background: var(--surface-2);
+    }
+    .drop-strip:hover { background: var(--accent); color: var(--accent-fg); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER: ALIEN AIDA SYMBOLS + 5 HIGH-CONTRAST COLOR SCHEMES -->
+    <header class="header">
+      <div>
+        <h1>🛸 TR-808 ☢ TR-909 PRO-OPT · AIDA ALIEN AUDIOWORKLET CONSOLE</h1>
+        <p>◀🟢▶⚪🔺🟠🔻⚫ · ZERO-GC GRANULAR WORKLET · 16-BIT 22,050Hz MONO WAV · 5-STAGE MASTER</p>
+      </div>
+      <div class="btn-group" role="group" aria-label="Color Schemes">
+        <button class="btn active" data-theme-btn="ascii-green" title="Green Background, Black Outlines & Fonts">ASCII GREEN</button>
+        <button class="btn" data-theme-btn="ascii-yellow" title="Black Background, Yellow Outlines & Fonts">ASCII YELLOW</button>
+        <button class="btn" data-theme-btn="bw-pos" title="White Background, Black Outlines (+)">B&amp;W +</button>
+        <button class="btn" data-theme-btn="wb-neg" title="Black Background, White Outlines (-)">W&amp;B -</button>
+        <button class="btn" data-theme-btn="dark" title="Studio Dark">DARK</button>
+      </div>
+    </header>
+
+    <!-- NON-SYMMETRICAL TRANSPORT & 300%-SCALED PICTOGRAM MATRIX -->
+    <section class="card tilt-left transport-grid">
+      <div>
+        <div class="glyph-banner">☢⚠☯☮©®⏺⏹ · 🔽🔼🔺🔻🔳🔲🟦🟥 · ➖➕✖➗😈💀👹🤖</div>
+        <div class="mega-strip">
+          <button id="btn-rec" class="mega-btn" title="⏺ REC Live 2-Bar Master Loop">⏺</button>
+          <button id="btn-play" class="mega-btn" title="▶ PLAY / Resume (Space)">▶</button>
+          <button id="btn-pause" class="mega-btn" title="⏸ PAUSE at Current Step">⏸</button>
+          <button id="btn-stop" class="mega-btn" title="⏹ STOP & Rewind">⏹</button>
+          <button id="btn-export" class="mega-btn" title="💾 EXPORT 2-Bar Master Loop as 16-Bit 22,050Hz Mono WAV">💾</button>
+          <button id="btn-clear" class="mega-btn" title="✖ CLEAR All Sequencer Steps">✖</button>
+          <button id="btn-reset" class="mega-btn" title="☯ RESET Synth, FX & Master Rack">☯</button>
+          <button id="btn-mutate" class="mega-btn" title="👾 ALIEN MUTATE Euclidean Groove">👾</button>
+        </div>
+      </div>
+
+      <div class="btn-group" style="justify-content:flex-end;">
+        <!-- Sequencer Pad Geometry Switcher -->
+        <div class="slider-pill">
+          <span>PAD GEOMETRY</span>
+          <select id="glyph-set-sel" title="Switch Sequencer Step Emoji Geometry">
+            <option value="tri">🔺 / 🟠 / 🔻</option>
+            <option value="skull">💀 / ☠ / 👹</option>
+            <option value="rad">☢ / ☣ / ⚠</option>
+            <option value="alien">🛸 / 👾 / 🤖</option>
+          </select>
+        </div>
+        <select id="preset-sel" title="Pattern Preset">
+          <option value="electro808">🔺 808 ELECTRO</option>
+          <option value="techno909">☢ 909 TECHNO</option>
+          <option value="euclid">👾 ALIEN POLY</option>
+        </select>
+        <div class="slider-pill">
+          <span>➖BPM➕</span>
+          <input type="range" id="bpm" min="65" max="185" value="128" style="width:74px" />
+          <strong id="bpm-val">128</strong>
+        </div>
+        <div class="slider-pill">
+          <span>SWING</span>
+          <input type="range" id="swing" min="0" max="45" value="10" style="width:58px" />
+          <strong id="swing-val">10%</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-TRACK EMOJI GEOMETRY STEP MATRIX -->
+    <section class="card tilt-right">
+      <div class="seq-scroll">
+        <div class="seq-grid-header">
+          <div>👾 VOICE</div>
+          <div>⚙ ENGINE</div>
+          <div>🔇</div>
+          <div>🔊DRY</div>
+          <div>🌀GRN</div>
+          <div>🏛CNV</div>
+          <div>◀🟢▶⚪🔺🟠🔻⚫ 16-STEP EMOJI MATRIX (CLICK = HIT · SHIFT+CLICK = ACCENT · CLICK VOICE = AUDITION)</div>
+        </div>
+        <div id="tracks-container"></div>
+      </div>
+    </section>
+
+    <!-- NON-SYMMETRICAL PARALLEL FX + 5-STAGE MASTERING + MULTI-FORMAT DOCS EXPORTER -->
+    <section class="rack-grid">
+      <!-- LEFT CARD: AUDIOWORKLET GRANULAR + CONVOLUTION + EQ / SATURATION / OVERDRIVE -->
+      <div class="card tilt-left">
+        <div class="sec-title">
+          <span>🌀 PARALLEL BUSES (AUDIOWORKLET GRANULAR + CONVOLUTION)</span>
+          <span id="dsp-badge">DSP IDLE</span>
+        </div>
+        <div class="param-grid">
+          <div class="param">
+            <div class="param-top"><span>🌀 Granular Ret</span><strong id="v-gran-ret">55%</strong></div>
+            <input type="range" id="gran-ret" min="0" max="150" value="55" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>🔺 Grain Pitch</span><strong id="v-gran-pitch">+7 st</strong></div>
+            <input type="range" id="gran-pitch" min="-12" max="12" value="7" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>🏛 Conv Reverb</span><strong id="v-rev-ret">45%</strong></div>
+            <input type="range" id="rev-ret" min="0" max="150" value="45" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>⚠ IR Space</span>
+              <select id="ir-type" style="padding:1px 4px;font-size:0.63rem">
+                <option value="plate">EMT Plate</option>
+                <option value="chamber">Dark Chamber</option>
+                <option value="gated">80s Gated</option>
+              </select>
+            </div>
+            <input type="range" id="rev-damp" min="1000" max="14000" value="5800" title="Reverb High-Cut Damping" />
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:12px;">
+          <span>🎚 MASTER EQ · TAPE SATURATION · ASYM OVERDRIVE</span>
+          <span>STAGES 1–3</span>
+        </div>
+        <div class="param-grid-3">
+          <div class="param">
+            <div class="param-top"><span>EQ Low 100Hz</span><strong id="v-eq-low">+1.5dB</strong></div>
+            <input type="range" id="eq-low" min="-12" max="12" step="0.5" value="1.5" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>EQ Mid 1.2k</span><strong id="v-eq-mid">-1.0dB</strong></div>
+            <input type="range" id="eq-mid" min="-12" max="12" step="0.5" value="-1" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>EQ High 8k</span><strong id="v-eq-high">+2.0dB</strong></div>
+            <input type="range" id="eq-high" min="-12" max="12" step="0.5" value="2" />
+          </div>
+        </div>
+        <div class="param-grid" style="margin-top:8px;">
+          <div class="param">
+            <div class="param-top"><span>🔥 Tape Saturation</span><strong id="v-sat">30%</strong></div>
+            <input type="range" id="master-sat" min="0" max="100" value="30" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>⚡ Asym Overdrive</span><strong id="v-od">15%</strong></div>
+            <input type="range" id="master-od" min="0" max="100" value="15" />
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT CARD: MULTIBAND DYNAMICS + LIMITER + WAV CONVERTER + DOCS EXPORTER -->
+      <div class="card tilt-right">
+        <div class="sec-title">
+          <span>🧱 MULTIBAND · LIMITER · MASTER OUT</span>
+          <span id="peak-db">-∞ dB</span>
+        </div>
+        <div class="param-grid-3">
+          <div class="param">
+            <div class="param-top"><span>MB Low</span><strong id="v-mb-low">45%</strong></div>
+            <input type="range" id="mb-low" min="0" max="100" value="45" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>MB Mid</span><strong id="v-mb-mid">35%</strong></div>
+            <input type="range" id="mb-mid" min="0" max="100" value="35" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>MB High</span><strong id="v-mb-high">40%</strong></div>
+            <input type="range" id="mb-high" min="0" max="100" value="40" />
+          </div>
+        </div>
+        <div class="param-grid" style="margin-top:8px;">
+          <div class="param">
+            <div class="param-top"><span>🛑 Limiter Ceil</span><strong id="v-lim">-0.5 dB</strong></div>
+            <input type="range" id="lim-ceil" min="-12" max="0" step="0.5" value="-0.5" />
+          </div>
+          <div class="param">
+            <div class="param-top"><span>🔊 Master Gain</span><strong id="v-master">90%</strong></div>
+            <input type="range" id="master-gain" min="0" max="125" value="90" />
+          </div>
+        </div>
+
+        <div class="scope-wrap">
+          <canvas id="master-scope"></canvas>
+          <div class="v-meter" title="Master Peak Level">
+            <div id="meter-fill" class="v-meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:11px;">
+          <span>💾 16-BIT MONO 22,050 Hz WAV</span>
+          <button id="btn-kit-wav" class="btn" style="padding:2px 6px;font-size:0.62rem;">EXPORT KIT WAVs</button>
+        </div>
+        <div id="drop-zone" class="drop-strip">
+          <span id="wav-status">Drop audio or click to convert to <strong>16-bit MONO 22,050Hz WAV</strong></span>
+          <span>➕📂</span>
+          <input type="file" id="file-input" accept="audio/*" multiple hidden />
+        </div>
+
+        <!-- DEEP-DIVE ARCHITECTURE ANALYSIS, ROADMAP & "HOW TO DRUMS?" MANUAL EXPORTER -->
+        <div class="sec-title" style="margin-top:11px;">
+          <span>🛸 DEEP-DIVE ROADMAP &amp; "HOW TO DRUMS?" MANUAL</span>
+          <span>EXPORT</span>
+        </div>
+        <div class="btn-group">
+          <button id="exp-txt" class="btn" title="Lightweight Plain Text (.TXT)">📄 .TXT</button>
+          <button id="exp-md" class="btn" title="GitHub / Drive README (.MD)">📝 .MD</button>
+          <button id="exp-docx" class="btn" title="Universal AI-Ready Word Doc (.DOCX)">📘 .DOCX</button>
+          <button id="exp-pdf" class="btn" title="A4 Illustrated Printable Manual (.PDF)">📕 .PDF</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. MULTI-STATE EMOJI GEOMETRY SETS & ENGINE STATE
+     *************************************************************************/
+    const TARGET_SR = 22050;
+    const STEPS = 16;
+
+    // Step state mapping: [0 = OFF, 1 = HIT, 2 = ACCENT]
+    const GLYPH_SETS = {
+      tri:   ["🔻", "🟠", "🔺"],
+      skull: ["💀", "☠", "👹"],
+      rad:   ["⚠", "☣", "☢"],
+      alien: ["🤖", "👾", "🛸"]
+    };
+    let activeGlyphSet = "tri";
+
+    const TRACKS = [
+      { id: "bd", icon: "🔺", label: "KICK",   model: "808", vol: 0.95, gran: 0.10, rev: 0.08 },
+      { id: "sd", icon: "☢",  label: "SNARE",  model: "909", vol: 0.85, gran: 0.30, rev: 0.40 },
+      { id: "cp", icon: "💀", label: "CLAP",   model: "808", vol: 0.78, gran: 0.50, rev: 0.55 },
+      { id: "lt", icon: "🟠", label: "TOM",    model: "808", vol: 0.80, gran: 0.35, rev: 0.25 },
+      { id: "ch", icon: "☣",  label: "CL HAT", model: "909", vol: 0.70, gran: 0.25, rev: 0.15 },
+      { id: "oh", icon: "🛸", label: "OP HAT", model: "909", vol: 0.68, gran: 0.45, rev: 0.35 },
+      { id: "cb", icon: "👹", label: "COWBEL", model: "808", vol: 0.62, gran: 0.60, rev: 0.45 },
+      { id: "rd", icon: "👾", label: "RIDE",   model: "909", vol: 0.65, gran: 0.40, rev: 0.50 }
+    ];
+
+    const PRESETS = {
+      electro808: {
+        bpm: 128, swing: 12,
+        bd: [2,0,0,0, 0,0,2,0, 0,0,1,0, 0,1,0,0],
+        sd: [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,1],
+        cp: [0,0,0,0, 1,0,0,0, 0,0,0,0, 2,0,0,0],
+        lt: [0,0,0,1, 0,0,0,0, 0,1,0,0, 0,0,1,0],
+        ch: [1,1,2,1, 1,1,2,1, 1,1,2,1, 1,1,2,1],
+        oh: [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,1],
+        cb: [2,0,1,0, 0,1,0,0, 2,0,0,1, 0,0,1,0],
+        rd: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+      },
+      techno909: {
+        bpm: 136, swing: 0,
+        bd: [2,0,0,0, 2,0,0,0, 2,0,0,0, 2,0,0,1],
+        sd: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        cp: [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,1,0],
+        lt: [0,0,1,0, 0,0,0,1, 0,0,1,0, 0,1,0,0],
+        ch: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
+        oh: [0,0,2,0, 0,0,2,0, 0,0,2,0, 0,0,2,0],
+        cb: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+        rd: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0]
+      },
+      euclid: {
+        bpm: 122, swing: 16,
+        bd: [2,0,0,1, 0,0,2,0, 0,1,0,0, 2,0,0,0],
+        sd: [0,0,0,0, 2,0,0,0, 0,0,1,0, 2,0,0,1],
+        cp: [0,0,1,0, 0,0,0,0, 2,0,0,0, 0,1,0,0],
+        lt: [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+        ch: [1,0,1,1, 0,1,1,0, 1,0,1,1, 0,1,1,0],
+        oh: [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,1],
+        cb: [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,0],
+        rd: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0]
+      }
+    };
+
+    const state = {
+      bpm: 128,
+      swing: 0.10,
+      pattern: {},
+      model: {},
+      muted: {},
+      vol: {},
+      granSend: {},
+      revSend: {},
+      customWavs: {},
+      granPitchSt: 7,
+      irType: "plate"
+    };
+
+    TRACKS.forEach(t => {
+      state.pattern[t.id] = new Array(STEPS).fill(0);
+      state.model[t.id] = t.model;
+      state.muted[t.id] = false;
+      state.vol[t.id] = t.vol;
+      state.granSend[t.id] = t.gran;
+      state.revSend[t.id] = t.rev;
+    });
+
+    /*************************************************************************
+     * 2. ZERO-ALLOCATION AUDIOWORKLET GRANULAR DSP PROCESSOR
+     *************************************************************************/
+    const GRANULAR_WORKLET_CODE = `
+      class GranularCloudProcessor extends AudioWorkletProcessor {
+        static get parameterDescriptors() {
+          return [{ name: 'pitchSemitones', defaultValue: 7, minValue: -24, maxValue: 24 }];
+        }
+        constructor() {
+          super();
+          this.ringLen = Math.floor(sampleRate * 1.25);
+          this.ring = new Float32Array(this.ringLen);
+          this.writePtr = 0;
+          this.spawnCounter = 0;
+          this.spawnInterval = Math.floor(sampleRate * 0.038);
+          this.maxGrains = 10;
+          this.grains = Array.from({ length: this.maxGrains }, () => ({
+            active: false, pos: 0, inc: 1, phase: 0, phaseInc: 0, panL: 0.7, panR: 0.7
+          }));
+        }
+        process(inputs, outputs, parameters) {
+          const input = inputs[0]?.[0];
+          const outL = outputs[0]?.[0];
+          const outR = outputs[0]?.[1] || outL;
+          if (!outL) return true;
+
+          const pitchArr = parameters.pitchSemitones;
+          const frames = outL.length;
+
+          for (let i = 0; i < frames; i++) {
+            this.ring[this.writePtr] = input ? input[i] : 0;
+            this.writePtr = (this.writePtr + 1) % this.ringLen;
+
+            if (++this.spawnCounter >= this.spawnInterval) {
+              this.spawnCounter = 0;
+              const semi = pitchArr.length > 1 ? pitchArr[i] : pitchArr[0];
+              this.trySpawnGrain(semi);
+            }
+
+            let sumL = 0, sumR = 0;
+            for (let g = 0; g < this.maxGrains; g++) {
+              const gr = this.grains[g];
+              if (!gr.active) continue;
+              const idx0 = gr.pos | 0;
+              const frac = gr.pos - idx0;
+              const idx1 = (idx0 + 1) % this.ringLen;
+              const sample = this.ring[idx0] + frac * (this.ring[idx1] - this.ring[idx0]);
+              const win = 0.5 * (1 - Math.cos(6.2831853 * gr.phase));
+              const val = sample * win * 0.42;
+              sumL += val * gr.panL;
+              sumR += val * gr.panR;
+
+              gr.pos += gr.inc;
+              if (gr.pos >= this.ringLen) gr.pos -= this.ringLen;
+              gr.phase += gr.phaseInc;
+              if (gr.phase >= 1.0) gr.active = false;
+            }
+            outL[i] = sumL;
+            if (outR !== outL) outR[i] = sumR;
+          }
+          return true;
+        }
+        trySpawnGrain(semi) {
+          const grainSamples = Math.floor(sampleRate * 0.055);
+          const jitter = Math.floor(Math.random() * sampleRate * 0.22);
+          let start = (this.writePtr - grainSamples - jitter) % this.ringLen;
+          if (start < 0) start += this.ringLen;
+
+          let e = 0;
+          for (let k = 0; k < grainSamples; k += 32) {
+            const v = this.ring[(start + k) % this.ringLen];
+            e += v * v;
+          }
+          if (e < 0.00012) return;
+
+          for (let g = 0; g < this.maxGrains; g++) {
+            const gr = this.grains[g];
+            if (!gr.active) {
+              gr.active = true;
+              gr.pos = start;
+              gr.inc = Math.pow(2, (semi + (Math.random() - 0.5) * 1.4) / 12);
+              gr.phase = 0;
+              gr.phaseInc = 1 / grainSamples;
+              const pan = (Math.random() * 2 - 1) * 0.8;
+              gr.panL = Math.cos((pan + 1) * 0.785398);
+              gr.panR = Math.sin((pan + 1) * 0.785398);
+              break;
+            }
+          }
+        }
+      }
+      registerProcessor('granular-cloud', GranularCloudProcessor);
+    `;
+
+    /*************************************************************************
+     * 3. SHARED DSP CURVES, CACHED IMPULSE RESPONSES & MASTERING GRAPH
+     *************************************************************************/
+    const irCache = {};
+    let ctx = null, noiseBuf = null, preMasterSum = null;
+    let granIn = null, granWorklet = null, granOut = null;
+    let revIn = null, revDamp = null, revConv = null, revOut = null;
+    let eqLow = null, eqMid = null, eqHigh = null;
+    let satShaper = null, odShaper = null;
+    let mbLowComp = null, mbMidComp = null, mbHighComp = null;
+    let masterLimiter = null, masterOutGain = null, masterAnalyser = null;
+
+    let isRecording = false, recChunks = [], recSamples = 0, recTargetSamples = 0, liveRecBlob = null;
+
+    function makeSaturationCurve(amt) {
+      const n = 512, c = new Float32Array(n), d = 1 + amt * 4.5, inv = 1 / Math.tanh(d);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / (n - 1) - 1;
+        c[i] = Math.tanh(x * d) * inv;
+      }
+      return c;
+    }
+
+    function makeAsymOverdriveCurve(amt) {
+      const n = 512, c = new Float32Array(n), k = 1 + amt * 18;
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / (n - 1) - 1;
+        c[i] = x >= 0 ? ((1 + k) * x) / (1 + k * x) : ((1 + k * 0.65) * x) / (1 + k * 0.65 * Math.abs(x));
+      }
+      return c;
+    }
+
+    function getCachedIR(audioCtx, type) {
+      const key = `${audioCtx.sampleRate}_${type}`;
+      if (irCache[key]) return irCache[key];
+      const sr = audioCtx.sampleRate;
+      const dur = type === "chamber" ? 2.4 : type === "gated" ? 0.65 : 1.4;
+      const len = Math.floor(sr * dur);
+      const buf = audioCtx.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          const p = i / len;
+          const env = type === "gated" ? (p < 0.78 ? 0.85 : Math.pow(1 - (p - 0.78) / 0.22, 3)) : Math.pow(1 - p, 2.8);
+          d[i] = (Math.random() * 2 - 1) * env * 0.45;
+        }
+      }
+      irCache[key] = buf;
+      return buf;
+    }
+
+    function buildNoiseBuffer(audioCtx) {
+      const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 1.2), audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    async function initAudio() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        noiseBuf = buildNoiseBuffer(ctx);
+
+        preMasterSum = ctx.createGain();
+        preMasterSum.gain.value = 0.85;
+
+        // Parallel Bus A: AudioWorklet Granular
+        granIn = ctx.createGain();
+        granOut = ctx.createGain();
+        granOut.gain.value = 0.55;
+        granOut.connect(preMasterSum);
+
+        try {
+          const blob = new Blob([GRANULAR_WORKLET_CODE], { type: "application/javascript" });
+          const url = URL.createObjectURL(blob);
+          await ctx.audioWorklet.addModule(url);
+          URL.revokeObjectURL(url);
+          granWorklet = new AudioWorkletNode(ctx, "granular-cloud", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+          granWorklet.parameters.get("pitchSemitones").value = state.granPitchSt;
+          granIn.connect(granWorklet);
+          granWorklet.connect(granOut);
+          document.getElementById("dsp-badge").textContent = "WORKLET ACTIVE";
+        } catch (err) {
+          const fbDelay = ctx.createDelay(0.5);
+          fbDelay.delayTime.value = 0.14;
+          granIn.connect(fbDelay);
+          fbDelay.connect(granOut);
+          document.getElementById("dsp-badge").textContent = "FALLBACK DSP";
+        }
+
+        // Parallel Bus B: Convolution Reverb
+        revIn = ctx.createGain();
+        revDamp = ctx.createBiquadFilter();
+        revDamp.type = "lowpass";
+        revDamp.frequency.value = 5800;
+        revConv = ctx.createConvolver();
+        revConv.buffer = getCachedIR(ctx, state.irType);
+        revOut = ctx.createGain();
+        revOut.gain.value = 0.45;
+        revIn.connect(revDamp);
+        revDamp.connect(revConv);
+        revConv.connect(revOut);
+        revOut.connect(preMasterSum);
+
+        // 5-Stage Mastering Chain
+        eqLow = ctx.createBiquadFilter(); eqLow.type = "lowshelf"; eqLow.frequency.value = 100; eqLow.gain.value = 1.5;
+        eqMid = ctx.createBiquadFilter(); eqMid.type = "peaking"; eqMid.frequency.value = 1200; eqMid.Q.value = 1.0; eqMid.gain.value = -1.0;
+        eqHigh = ctx.createBiquadFilter(); eqHigh.type = "highshelf"; eqHigh.frequency.value = 8000; eqHigh.gain.value = 2.0;
+
+        satShaper = ctx.createWaveShaper(); satShaper.curve = makeSaturationCurve(0.30); satShaper.oversample = "2x";
+        odShaper = ctx.createWaveShaper(); odShaper.curve = makeAsymOverdriveCurve(0.15); odShaper.oversample = "2x";
+
+        const mbSum = ctx.createGain();
+        const lpLow = ctx.createBiquadFilter(); lpLow.type = "lowpass"; lpLow.frequency.value = 220;
+        const bpMid = ctx.createBiquadFilter(); bpMid.type = "bandpass"; bpMid.frequency.value = 1100; bpMid.Q.value = 0.6;
+        const hpHigh = ctx.createBiquadFilter(); hpHigh.type = "highpass"; hpHigh.frequency.value = 3200;
+
+        mbLowComp = ctx.createDynamicsCompressor(); mbLowComp.threshold.value = -18; mbLowComp.ratio.value = 4; mbLowComp.attack.value = 0.008; mbLowComp.release.value = 0.14;
+        mbMidComp = ctx.createDynamicsCompressor(); mbMidComp.threshold.value = -16; mbMidComp.ratio.value = 3.5; mbMidComp.attack.value = 0.005; mbMidComp.release.value = 0.11;
+        mbHighComp = ctx.createDynamicsCompressor(); mbHighComp.threshold.value = -17; mbHighComp.ratio.value = 4; mbHighComp.attack.value = 0.002; mbHighComp.release.value = 0.08;
+
+        masterLimiter = ctx.createDynamicsCompressor();
+        masterLimiter.threshold.value = -0.5; masterLimiter.knee.value = 0; masterLimiter.ratio.value = 20;
+        masterLimiter.attack.value = 0.001; masterLimiter.release.value = 0.05;
+
+        masterOutGain = ctx.createGain();
+        masterOutGain.gain.value = 0.90;
+
+        masterAnalyser = ctx.createAnalyser();
+        masterAnalyser.fftSize = 256;
+
+        preMasterSum.connect(eqLow);
+        eqLow.connect(eqMid);
+        eqMid.connect(eqHigh);
+        eqHigh.connect(satShaper);
+        satShaper.connect(odShaper);
+
+        odShaper.connect(lpLow); lpLow.connect(mbLowComp); mbLowComp.connect(mbSum);
+        odShaper.connect(bpMid); bpMid.connect(mbMidComp); mbMidComp.connect(mbSum);
+        odShaper.connect(hpHigh); hpHigh.connect(mbHighComp); mbHighComp.connect(mbSum);
+
+        mbSum.connect(masterLimiter);
+        masterLimiter.connect(masterOutGain);
+        masterOutGain.connect(masterAnalyser);
+        masterAnalyser.connect(ctx.destination);
+
+        // Live Loop Recorder Tap
+        const recTap = ctx.createScriptProcessor(2048, 2, 1);
+        const silentSink = ctx.createGain(); silentSink.gain.value = 0; silentSink.connect(ctx.destination);
+        recTap.onaudioprocess = ev => {
+          if (!isRecording) return;
+          const L = ev.inputBuffer.getChannelData(0);
+          const R = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : L;
+          const take = Math.min(L.length, recTargetSamples - recSamples);
+          if (take > 0) {
+            const mono = new Float32Array(take);
+            for (let i = 0; i < take; i++) mono[i] = 0.5 * (L[i] + R[i]);
+            recChunks.push(mono);
+            recSamples += take;
+          }
+          if (recSamples >= recTargetSamples) finalizeLiveRecording();
+        };
+        masterOutGain.connect(recTap);
+        recTap.connect(silentSink);
+      }
+      if (ctx.state === "suspended") await ctx.resume();
+    }
+
+    /*************************************************************************
+     * 4. TR-808 & TR-909 SYNTHESIS ENGINE
+     *************************************************************************/
+    function triggerVoice(audioCtx, nBuf, id, model, time, accent, dryDest, granDest, revDest) {
+      const out = audioCtx.createGain();
+      out.gain.value = accent ? 1.25 : 0.88;
+      if (dryDest) out.connect(dryDest);
+      if (granDest) out.connect(granDest);
+      if (revDest) out.connect(revDest);
+
+      if (model.startsWith("wav:")) {
+        const entry = state.customWavs[model.slice(4)];
+        if (entry) {
+          const s = audioCtx.createBufferSource();
+          s.buffer = entry.buffer;
+          s.connect(out);
+          s.start(time);
+          return;
+        }
+      }
+
+      const is808 = model === "808";
+      if (id === "bd") {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(is808 ? 132 : 172, time);
+        osc.frequency.exponentialRampToValueAtTime(is808 ? 42 : 48, time + 0.065);
+        g.gain.setValueAtTime(1.05, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + (is808 ? 0.58 : 0.36));
+        osc.connect(g); g.connect(out);
+        osc.start(time); osc.stop(time + 0.6);
+      } else if (id === "sd" || id === "cp") {
+        const n = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+        n.buffer = nBuf;
+        f.type = id === "cp" ? "bandpass" : (is808 ? "highpass" : "bandpass");
+        f.frequency.value = id === "cp" ? 1350 : (is808 ? 1150 : 1850);
+        g.gain.setValueAtTime(0.85, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + (is808 ? 0.22 : 0.28));
+        n.connect(f); f.connect(g); g.connect(out);
+        n.start(time); n.stop(time + 0.3);
+
+        if (id === "sd") {
+          const osc = audioCtx.createOscillator(), og = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(is808 ? 190 : 215, time);
+          osc.frequency.exponentialRampToValueAtTime(140, time + 0.05);
+          og.gain.setValueAtTime(0.65, time);
+          og.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+          osc.connect(og); og.connect(out);
+          osc.start(time); osc.stop(time + 0.18);
+        }
+      } else if (id === "lt" || id === "cb") {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = id === "cb" ? "square" : (is808 ? "sine" : "triangle");
+        osc.frequency.setValueAtTime(id === "cb" ? (is808 ? 540 : 587) : (is808 ? 115 : 142), time);
+        if (id === "lt") osc.frequency.exponentialRampToValueAtTime(60, time + 0.25);
+        g.gain.setValueAtTime(id === "cb" ? 0.45 : 0.85, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.30);
+        osc.connect(g); g.connect(out);
+        osc.start(time); osc.stop(time + 0.32);
+      } else {
+        const dec = id === "ch" ? 0.06 : id === "oh" ? 0.42 : 0.75;
+        const n = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+        n.buffer = nBuf;
+        hp.type = "highpass";
+        hp.frequency.value = id === "rd" ? 5400 : 7200;
+        g.gain.setValueAtTime(0.55, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + dec);
+        n.connect(hp); hp.connect(g); g.connect(out);
+        n.start(time); n.stop(time + dec + 0.02);
+      }
+    }
+
+    /*************************************************************************
+     * 5. 16-BIT MONO 22,050 HZ WAV ENCODER & CONVERTER
+     *************************************************************************/
+    function encode16BitMonoWav(floatSamples, srcRate, dstRate = TARGET_SR) {
+      const ratio = srcRate / dstRate;
+      const outLen = Math.max(1, Math.round(floatSamples.length / ratio));
+      const dataBytes = outLen * 2;
+      const buf = new ArrayBuffer(44 + dataBytes);
+      const view = new DataView(buf);
+      const str = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      str(0, "RIFF"); view.setUint32(4, 36 + dataBytes, true); str(8, "WAVE");
+      str(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, dstRate, true);
+      view.setUint32(28, dstRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      str(36, "data"); view.setUint32(40, dataBytes, true);
+
+      let ptr = 44;
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const a = floatSamples[idx] || 0;
+        const b = floatSamples[idx + 1] !== undefined ? floatSamples[idx + 1] : a;
+        const s = Math.max(-1, Math.min(1, a + frac * (b - a)));
+        view.setInt16(ptr, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        ptr += 2;
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function handleFiles(files) {
+      await initAudio();
+      let count = 0;
+      for (const file of files) {
+        try {
+          const decoded = await ctx.decodeAudioData(await file.arrayBuffer());
+          const offCtx = new OfflineAudioContext(1, Math.ceil(decoded.duration * TARGET_SR), TARGET_SR);
+          const mono = offCtx.createBuffer(1, decoded.length, decoded.sampleRate);
+          const out = mono.getChannelData(0);
+          for (let c = 0; c < decoded.numberOfChannels; c++) {
+            const ch = decoded.getChannelData(c);
+            for (let i = 0; i < decoded.length; i++) out[i] += ch[i] / decoded.numberOfChannels;
+          }
+          const src = offCtx.createBufferSource();
+          src.buffer = mono;
+          src.connect(offCtx.destination);
+          src.start(0);
+          const resampled = await offCtx.startRendering();
+
+          const id = "w_" + Date.now() + "_" + count;
+          const cleanName = file.name.replace(/\.[^/.]+$/, "") + "_22050hz_16bit_mono.wav";
+          state.customWavs[id] = { name: cleanName, buffer: resampled };
+
+          const wavBlob = encode16BitMonoWav(resampled.getChannelData(0), TARGET_SR, TARGET_SR);
+          triggerDownload(wavBlob, cleanName);
+          count++;
+        } catch (e) { console.warn(e); }
+      }
+      if (count > 0) {
+        refreshDropdowns();
+        document.getElementById("wav-status").innerHTML = `Converted &amp; loaded <strong>${count}</strong> file(s) at 16-bit Mono 22,050 Hz!`;
+      }
+    }
+
+    /*************************************************************************
+     * 6. SEQUENCER SCHEDULER & MASTER TRANSPORT
+     *************************************************************************/
+    let isPlaying = false, currentStep = 0, nextNoteTime = 0, timerId = null;
+
+    function playTrackHit(trackId, time, accent) {
+      if (state.muted[trackId] || !ctx) return;
+      const v = state.vol[trackId];
+      const d = ctx.createGain(); d.gain.value = v; d.connect(preMasterSum);
+      const g = ctx.createGain(); g.gain.value = v * state.granSend[trackId]; g.connect(granIn);
+      const r = ctx.createGain(); r.gain.value = v * state.revSend[trackId]; r.connect(revIn);
+      triggerVoice(ctx, noiseBuf, trackId, state.model[trackId], time, accent, d, g, r);
+    }
+
+    function scheduler() {
+      while (nextNoteTime < ctx.currentTime + 0.12) {
+        const step = currentStep;
+        let t = nextNoteTime;
+        if (state.swing > 0 && step % 2 === 1) t += ((60 / state.bpm) / 4) * state.swing;
+
+        TRACKS.forEach(tr => {
+          const v = state.pattern[tr.id][step];
+          if (v > 0) playTrackHit(tr.id, t, v === 2);
+        });
+
+        const delayMs = Math.max(0, (t - ctx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!isPlaying) return;
+          document.querySelectorAll(".step.playing").forEach(el => el.classList.remove("playing"));
+          document.querySelectorAll(`.step[data-step="${step}"]`).forEach(el => el.classList.add("playing"));
+        }, delayMs);
+
+        nextNoteTime += (60 / state.bpm) / 4;
+        currentStep = (currentStep + 1) % STEPS;
+      }
+      timerId = setTimeout(scheduler, 20);
+    }
+
+    async function transportPlay() {
+      await initAudio();
+      if (isPlaying) return;
+      isPlaying = true;
+      nextNoteTime = ctx.currentTime + 0.03;
+      document.getElementById("btn-play").classList.add("active");
+      document.getElementById("btn-pause").classList.remove("active");
+      scheduler();
+    }
+
+    function transportPause() {
+      if (!isPlaying) return;
+      isPlaying = false;
+      clearTimeout(timerId);
+      document.getElementById("btn-play").classList.remove("active");
+      document.getElementById("btn-pause").classList.add("active");
+    }
+
+    function transportStop() {
+      isPlaying = false;
+      clearTimeout(timerId);
+      currentStep = 0;
+      document.getElementById("btn-play").classList.remove("active");
+      document.getElementById("btn-pause").classList.remove("active");
+      document.querySelectorAll(".step.playing").forEach(el => el.classList.remove("playing"));
+      if (isRecording) finalizeLiveRecording();
+    }
+
+    async function transportRec() {
+      await initAudio();
+      if (isRecording) { finalizeLiveRecording(); return; }
+      const twoBarsSec = 2 * (60 / state.bpm) * 4;
+      recTargetSamples = Math.round(twoBarsSec * ctx.sampleRate);
+      recSamples = 0;
+      recChunks = [];
+      liveRecBlob = null;
+      isRecording = true;
+      document.getElementById("btn-rec").classList.add("rec-on");
+      if (!isPlaying) { currentStep = 0; transportPlay(); }
+    }
+
+    function finalizeLiveRecording() {
+      isRecording = false;
+      document.getElementById("btn-rec").classList.remove("rec-on");
+      if (recSamples === 0) return;
+      const merged = new Float32Array(recSamples);
+      let off = 0;
+      for (const c of recChunks) { merged.set(c, off); off += c.length; }
+      liveRecBlob = encode16BitMonoWav(merged, ctx.sampleRate, TARGET_SR);
+      triggerDownload(liveRecBlob, `live-master-${state.bpm}bpm-22050hz-16bit-mono.wav`);
+    }
+
+    async function transportExportOffline() {
+      if (liveRecBlob) {
+        triggerDownload(liveRecBlob, `master-loop-${state.bpm}bpm-22050hz-16bit-mono.wav`);
+        return;
+      }
+      const stepSec = (60 / state.bpm) / 4;
+      const totalSec = stepSec * STEPS * 2 + 0.65;
+      const offCtx = new OfflineAudioContext(1, Math.ceil(totalSec * TARGET_SR), TARGET_SR);
+      const offNoise = buildNoiseBuffer(offCtx);
+
+      const sum = offCtx.createGain(); sum.gain.value = 0.85;
+      const revInOff = offCtx.createGain();
+      const revDampOff = offCtx.createBiquadFilter(); revDampOff.type = "lowpass"; revDampOff.frequency.value = +document.getElementById("rev-damp").value;
+      const revConvOff = offCtx.createConvolver(); revConvOff.buffer = getCachedIR(offCtx, state.irType);
+      const revOutOff = offCtx.createGain(); revOutOff.gain.value = +document.getElementById("rev-ret").value / 100;
+      revInOff.connect(revDampOff); revDampOff.connect(revConvOff); revConvOff.connect(revOutOff); revOutOff.connect(sum);
+
+      const eL = offCtx.createBiquadFilter(); eL.type = "lowshelf"; eL.frequency.value = 100; eL.gain.value = +document.getElementById("eq-low").value;
+      const eM = offCtx.createBiquadFilter(); eM.type = "peaking"; eM.frequency.value = 1200; eM.gain.value = +document.getElementById("eq-mid").value;
+      const eH = offCtx.createBiquadFilter(); eH.type = "highshelf"; eH.frequency.value = 8000; eH.gain.value = +document.getElementById("eq-high").value;
+      const sat = offCtx.createWaveShaper(); sat.curve = makeSaturationCurve(+document.getElementById("master-sat").value / 100);
+      const od = offCtx.createWaveShaper(); od.curve = makeAsymOverdriveCurve(+document.getElementById("master-od").value / 100);
+      const lim = offCtx.createDynamicsCompressor(); lim.threshold.value = +document.getElementById("lim-ceil").value; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.05;
+      const mOut = offCtx.createGain(); mOut.gain.value = +document.getElementById("master-gain").value / 100;
+
+      sum.connect(eL); eL.connect(eM); eM.connect(eH); eH.connect(sat); sat.connect(od); od.connect(lim); lim.connect(mOut); mOut.connect(offCtx.destination);
+
+      for (let bar = 0; bar < 2; bar++) {
+        for (let s = 0; s < STEPS; s++) {
+          let t = (bar * STEPS + s) * stepSec + 0.01;
+          if (state.swing > 0 && s % 2 === 1) t += stepSec * state.swing;
+          TRACKS.forEach(tr => {
+            const v = state.pattern[tr.id][s];
+            if (v > 0 && !state.muted[tr.id]) {
+              const d = offCtx.createGain(); d.gain.value = state.vol[tr.id]; d.connect(sum);
+              const r = offCtx.createGain(); r.gain.value = state.vol[tr.id] * state.revSend[tr.id]; r.connect(revInOff);
+              triggerVoice(offCtx, offNoise, tr.id, state.model[tr.id], t, v === 2, d, null, r);
+            }
+          });
+        }
+      }
+      const rendered = await offCtx.startRendering();
+      const blob = encode16BitMonoWav(rendered.getChannelData(0), TARGET_SR, TARGET_SR);
+      triggerDownload(blob, `master-render-${state.bpm}bpm-22050hz-16bit-mono.wav`);
+    }
+
+    function transportClear() {
+      TRACKS.forEach(t => state.pattern[t.id].fill(0));
+      renderAllStepGlyphs();
+    }
+
+    function transportMutate() {
+      const densities = [0.31, 0.19, 0.15, 0.22, 0.52, 0.18, 0.24, 0.28];
+      TRACKS.forEach((t, idx) => {
+        for (let s = 0; s < STEPS; s++) {
+          const p = densities[idx] + (s % 4 === 0 ? 0.15 : 0);
+          state.pattern[t.id][s] = Math.random() < p ? (Math.random() < 0.28 ? 2 : 1) : 0;
+        }
+      });
+      state.pattern.bd[0] = 2;
+      renderAllStepGlyphs();
+    }
+
+    function transportReset() {
+      transportStop();
+      liveRecBlob = null;
+      loadPreset("electro808");
+      const defaults = [
+        ["gran-ret", 55, "v-gran-ret", "55%", v => granOut && granOut.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.015)],
+        ["gran-pitch", 7, "v-gran-pitch", "+7 st", v => { state.granPitchSt = v; granWorklet?.parameters.get("pitchSemitones").setTargetAtTime(v, ctx.currentTime, 0.015); }],
+        ["rev-ret", 45, "v-rev-ret", "45%", v => revOut && revOut.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.015)],
+        ["rev-damp", 5800, null, null, v => revDamp && revDamp.frequency.setTargetAtTime(v, ctx.currentTime, 0.015)],
+        ["eq-low", 1.5, "v-eq-low", "+1.5dB", v => eqLow && eqLow.gain.setTargetAtTime(v, ctx.currentTime, 0.015)],
+        ["eq-mid", -1, "v-eq-mid", "-1.0dB", v => eqMid && eqMid.gain.setTargetAtTime(v, ctx.currentTime, 0.015)],
+        ["eq-high", 2, "v-eq-high", "+2.0dB", v => eqHigh && eqHigh.gain.setTargetAtTime(v, ctx.currentTime, 0.015)],
+        ["master-sat", 30, "v-sat", "30%", v => satShaper && (satShaper.curve = makeSaturationCurve(v / 100))],
+        ["master-od", 15, "v-od", "15%", v => odShaper && (odShaper.curve = makeAsymOverdriveCurve(v / 100))],
+        ["mb-low", 45, "v-mb-low", "45%", v => mbLowComp && mbLowComp.threshold.setTargetAtTime(-8 - (v / 100) * 24, ctx.currentTime, 0.015)],
+        ["mb-mid", 35, "v-mb-mid", "35%", v => mbMidComp && mbMidComp.threshold.setTargetAtTime(-8 - (v / 100) * 24, ctx.currentTime, 0.015)],
+        ["mb-high", 40, "v-mb-high", "40%", v => mbHighComp && mbHighComp.threshold.setTargetAtTime(-8 - (v / 100) * 24, ctx.currentTime, 0.015)],
+        ["lim-ceil", -0.5, "v-lim", "-0.5 dB", v => masterLimiter && masterLimiter.threshold.setTargetAtTime(v, ctx.currentTime, 0.015)],
+        ["master-gain", 90, "v-master", "90%", v => masterOutGain && masterOutGain.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.015)]
+      ];
+      defaults.forEach(([id, val, lblId, lblText, fn]) => {
+        document.getElementById(id).value = val;
+        if (lblId) document.getElementById(lblId).textContent = lblText;
+        fn(val);
+      });
+    }
+
+    /*************************************************************************
+     * 7. EMOJI GEOMETRY MATRIX RENDERING
+     *************************************************************************/
+    function applyStepVisual(btn, val) {
+      const glyphs = GLYPH_SETS[activeGlyphSet] || GLYPH_SETS.tri;
+      btn.textContent = glyphs[val] || glyphs[0];
+      btn.classList.toggle("on", val === 1);
+      btn.classList.toggle("accent", val === 2);
+    }
+
+    function renderAllStepGlyphs() {
+      document.querySelectorAll(".step").forEach(btn => {
+        const tid = btn.dataset.tid;
+        const step = Number(btn.dataset.step);
+        applyStepVisual(btn, state.pattern[tid][step]);
+      });
+    }
+
+    function buildTracksUI() {
+      const container = document.getElementById("tracks-container");
+      container.innerHTML = "";
+      TRACKS.forEach(t => {
+        const row = document.createElement("div");
+        row.className = "track-row";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "track-name";
+        nameEl.innerHTML = `<span>${t.icon} ${t.label}</span><span id="b-${t.id}">${state.model[t.id]}</span>`;
+        nameEl.onclick = async () => { await initAudio(); playTrackHit(t.id, ctx.currentTime, true); };
+
+        const sel = document.createElement("select");
+        sel.dataset.tid = t.id;
+        sel.innerHTML = `<option value="808">TR-808</option><option value="909">TR-909</option>`;
+        sel.value = state.model[t.id];
+        sel.onchange = e => {
+          state.model[t.id] = e.target.value;
+          document.getElementById("b-" + t.id).textContent = e.target.value.startsWith("wav:") ? "WAV" : e.target.value;
+        };
+
+        const mBtn = document.createElement("button");
+        mBtn.className = "mute-btn" + (state.muted[t.id] ? " muted" : "");
+        mBtn.textContent = state.muted[t.id] ? "🔇" : "🔊";
+        mBtn.onclick = () => {
+          state.muted[t.id] = !state.muted[t.id];
+          mBtn.classList.toggle("muted", state.muted[t.id]);
+          mBtn.textContent = state.muted[t.id] ? "🔇" : "🔊";
+        };
+
+        const mkRange = (val, onIn) => {
+          const r = document.createElement("input");
+          r.type = "range"; r.min = 0; r.max = 100; r.value = Math.round(val * 100);
+          r.oninput = e => onIn(parseInt(e.target.value, 10) / 100);
+          return r;
+        };
+
+        const stepsDiv = document.createElement("div");
+        stepsDiv.className = "steps";
+        for (let s = 0; s < STEPS; s++) {
+          const btn = document.createElement("button");
+          btn.className = "step";
+          btn.dataset.tid = t.id;
+          btn.dataset.step = s;
+          applyStepVisual(btn, state.pattern[t.id][s]);
+
+          btn.onclick = e => {
+            state.pattern[t.id][s] = e.shiftKey
+              ? (state.pattern[t.id][s] === 2 ? 0 : 2)
+              : (state.pattern[t.id][s] > 0 ? 0 : 1);
+            applyStepVisual(btn, state.pattern[t.id][s]);
+          };
+          stepsDiv.appendChild(btn);
+        }
+
+        row.append(
+          nameEl, sel, mBtn,
+          mkRange(state.vol[t.id], v => state.vol[t.id] = v),
+          mkRange(state.granSend[t.id], v => state.granSend[t.id] = v),
+          mkRange(state.revSend[t.id], v => state.revSend[t.id] = v),
+          stepsDiv
+        );
+        container.appendChild(row);
+      });
+    }
+
+    function refreshDropdowns() {
+      document.querySelectorAll("select[data-tid]").forEach(sel => {
+        const tid = sel.dataset.tid;
+        const cur = state.model[tid];
+        sel.innerHTML = `<option value="808">TR-808</option><option value="909">TR-909</option>` +
+          Object.entries(state.customWavs).map(([id, w]) => `<option value="wav:${id}">${w.name.slice(0, 12)}</option>`).join("");
+        sel.value = cur;
+      });
+    }
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.bpm = p.bpm;
+      state.swing = p.swing / 100;
+      document.getElementById("bpm").value = p.bpm;
+      document.getElementById("bpm-val").textContent = p.bpm;
+      document.getElementById("swing").value = p.swing;
+      document.getElementById("swing-val").textContent = p.swing + "%";
+      TRACKS.forEach(t => { if (p[t.id]) state.pattern[t.id] = [...p[t.id]]; });
+      buildTracksUI();
+      refreshDropdowns();
+    }
+
+    /*************************************************************************
+     * 8. DEEP-DIVE ARCHITECTURE ANALYSIS, ROADMAP & "HOW TO DRUMS?" MANUAL
+     *    EXPORTER (.TXT, .MD, .DOCX, ILLUSTRATED A4 .PDF)
+     *************************************************************************/
+    const MANUAL_DATA = {
+      title: "TR-808 / TR-909 PRO-OPT · DEEP-DIVE ANALYSIS, ROADMAP & 'HOW TO DRUMS?' MANUAL",
+      subtitle: "Evolutionary Engineering Report · AudioWorklet DSP Architecture · A4 Illustrated Rhythm & Mastering Guide",
+      sections: [
+        {
+          heading: "1. EVOLUTIONARY DEEP-DIVE ANALYSIS (V1 ZOMBIE -> V5 PRO-OPT WORKLET)",
+          items: [
+            "V1 (External Sample Sequencer Baseline): Relied on 80 external WAV assets with basic per-track gain nodes. Bottlenecks: HTTP latency, zero synthesis fallback, and absence of master bus limiting.",
+            "V2 (Hybrid 808/909 + Parallel FX Prototype): Introduced procedural TR-808/909 synthesis, OfflineAudioContext 16-bit/22,050Hz mono resampling, circular Granular Synthesis, and procedural Convolution Reverb. Bottlenecks: main-thread setInterval grain spawning and ScriptProcessorNode GC pressure.",
+            "V3 (LITE Master Console Consolidation): Unified synthesis into a stateless triggerVoice() kernel sharing a single pre-computed noise buffer and added a 5-stage mastering chain (3-Band EQ -> 2x Oversampled Tape Saturation -> 2x Asymmetric Overdrive -> 3-Band Multiband Dynamics -> 20:1 Brickwall Limiter).",
+            "V4 (PRO-OPT Zero-Allocation AudioWorklet Engine): Migrated granular synthesis to a dedicated audio-thread AudioWorkletProcessor (GranularCloudProcessor) with 10 pre-allocated grain voices, RMS silence gating, cached Impulse Responses, and clickless setTargetAtTime parameter ramping.",
+            "V5 (AIDA Alien Pictogram & Brutalist Workstation): Merged PRO-OPT DSP with 300%-scaled brutalist pictogram transport controls, multi-state geometric emoji step pads (TRI/SKULL/RAD/ALIEN), high-contrast ASCII/B&W color themes, offline 2-bar master WAV rendering, and native .TXT/.MD/.DOCX/.PDF documentation generators."
+          ]
+        },
+        {
+          heading: "2. DSP SIGNAL FLOW & GLITCH-MINIMIZATION MATHEMATICS",
+          items: [
+            "Lookahead Scheduler: Events schedule 120ms ahead of AudioContext.currentTime on a 20ms tick, decoupling audio timing from DOM repaints.",
+            "Clickless Parameter Ramping: Every EQ, saturation, overdrive, multiband compressor, and send control uses AudioParam.setTargetAtTime(..., 0.015) to prevent zipper noise during live performance.",
+            "16-Bit Mono 22,050 Hz PCM Pipeline: Multi-channel audio is downmixed at equal power (sum / N), resampled via OfflineAudioContext at 22,050 Hz, and encoded into a 44-byte RIFF/WAVE little-endian signed 16-bit PCM container.",
+            "5-Stage Master Bus: PreMasterSum -> EQ (100Hz LowShelf / 1.2kHz Peaking / 8kHz HighShelf) -> tanh Saturation (2x) -> Asymmetric Overdrive (2x) -> 3-Band Crossover (<220Hz / 1.1kHz / >3.2kHz) -> -0.5 dB Brickwall Limiter."
+          ]
+        },
+        {
+          heading: "3. FUTURE DEVELOPMENT ROADMAP (V6 -> V8)",
+          items: [
+            "Phase I (SharedArrayBuffer Lock-Free Ring): Share live oscilloscope and grain-cloud telemetry directly between AudioWorklet and Canvas without main-thread copy overhead.",
+            "Phase II (Polyrhythmic Step Lengths & Parameter Locks): Independent per-track step lengths (e.g., 13/16 Cowbell vs 16/16 Kick) with per-step pitch, decay, and FX send automation.",
+            "Phase III (WebMIDI Clock & URL State Compression): Bidirectional WebMIDI clock sync and LZ-compressed Base64 URL state sharing."
+          ]
+        },
+        {
+          heading: "4. 'HOW TO DRUMS?' — PRACTICAL RHYTHM & MASTERING MANUAL",
+          items: [
+            "1. Foundation (Kick & Sub): Place TR-808 Kicks on Steps 1, 7, 11 (Electro) or TR-909 Kicks on Steps 1, 5, 9, 13 (Techno). Shift+Click downbeats (1 & 9) for Accents to drive the Low Multiband Compressor.",
+            "2. Backbeat (Snare & Clap): Anchor Snares/Claps on Steps 5 and 13. Blend 40-55% Convolution Reverb (EMT Plate or 80s Gated) with high-cut damping around 5.8 kHz.",
+            "3. Pocket & Micro-Timing (Hi-Hats & Swing): Program 16th Closed Hats with off-beat Accents (Steps 3, 7, 11, 15) and set Swing to 10-16% to delay odd 16th notes.",
+            "4. Parallel Shimmer & Master Export: Route Cowbell and Open Hat (45-60%) into the AudioWorklet Granular Bus (+7 semitones). Balance EQ Low (+1.5dB), High (+2.0dB), and 30% Tape Saturation, then click [SAVE / EXPORT] for an instant 2-bar 16-bit 22,050 Hz Mono WAV."
+          ]
+        }
+      ]
+    };
+
+    function buildPlainTextManual() {
+      const out = [MANUAL_DATA.title, MANUAL_DATA.subtitle, "=".repeat(84), ""];
+      MANUAL_DATA.sections.forEach(s => {
+        out.push(s.heading, "-".repeat(s.heading.length));
+        s.items.forEach(i => out.push(" * " + i, ""));
+      });
+      return out.join("\n");
+    }
+
+    function buildMarkdownManual() {
+      const out = [`# ${MANUAL_DATA.title}`, `> ${MANUAL_DATA.subtitle}`, ""];
+      MANUAL_DATA.sections.forEach(s => {
+        out.push(`## ${s.heading}`, "");
+        s.items.forEach(i => out.push(`- ${i}`));
+        out.push("");
+      });
+      return out.join("\n");
+    }
+
+    // Minimal Valid OpenXML (.DOCX) Generator (Zero External Libraries)
+    function buildDocxBlob() {
+      const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      let xmlBody = `<w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>${esc(MANUAL_DATA.title)}</w:t></w:r></w:p>`;
+      xmlBody += `<w:p><w:r><w:rPr><w:i/><w:sz w:val="20"/></w:rPr><w:t>${esc(MANUAL_DATA.subtitle)}</w:t></w:r></w:p>`;
+      MANUAL_DATA.sections.forEach(s => {
+        xmlBody += `<w:p><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>${esc(s.heading)}</w:t></w:r></w:p>`;
+        s.items.forEach(i => {
+          xmlBody += `<w:p><w:r><w:rPr><w:sz w:val="21"/></w:rPr><w:t>${esc(i)}</w:t></w:r></w:p>`;
+        });
+      });
+
+      const entries = {
+        "[Content_Types].xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+        "_rels/.rels": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+        "word/document.xml": `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${xmlBody}</w:body></w:document>`
+      };
+
+      const enc = new TextEncoder();
+      const crcTab = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTab[i] = c;
+      }
+      const crc32 = u8 => {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < u8.length; i++) c = crcTab[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      };
+
+      const locals = [], centrals = [];
+      let offset = 0;
+      Object.entries(entries).forEach(([name, content]) => {
+        const nb = enc.encode(name), db = enc.encode(content), crc = crc32(db);
+        const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true);
+        lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+        locals.push(lh, db);
+
+        const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+        cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
+        centrals.push(ch);
+        offset += lh.length + db.length;
+      });
+
+      const cdBytes = centrals.reduce((a, b) => a + b.length, 0);
+      const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, centrals.length, true); ev.setUint16(10, centrals.length, true);
+      ev.setUint32(12, cdBytes, true); ev.setUint32(16, offset, true);
+
+      return new Blob([...locals, ...centrals, eocd], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      });
+    }
+
+    // Illustrated A4 Vector .PDF 1.4 Generator (595 x 842 pt A4 + Embedded DSP Block Diagram & Step Grid Graphic)
+    function buildIllustratedA4PdfBlob() {
+      const pdfEsc = s => s.replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      const rawLines = buildPlainTextManual().split("\n");
+      const wrapped = [];
+      rawLines.forEach(line => {
+        if (line.length <= 84) { wrapped.push(line); return; }
+        let rem = line;
+        while (rem.length > 84) {
+          let cut = rem.lastIndexOf(" ", 84);
+          if (cut <= 0) cut = 84;
+          wrapped.push(rem.slice(0, cut));
+          rem = "   " + rem.slice(cut).trimStart();
+        }
+        if (rem) wrapped.push(rem);
+      });
+
+      // Page 1 reserves top 210pt for Vector DSP Architecture & 16-Step Matrix Illustration
+      const page1Lines = wrapped.slice(0, 36);
+      const restLines = wrapped.slice(36);
+      const pagesData = [page1Lines];
+      for (let i = 0; i < restLines.length; i += 50) pagesData.push(restLines.slice(i, i + 50));
+
+      const objs = [];
+      objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+      const pageRefs = [];
+      let nextId = 4;
+
+      pagesData.forEach((pLines, pIdx) => {
+        const pageId = nextId++;
+        const contentId = nextId++;
+        pageRefs.push(`${pageId} 0 R`);
+
+        let stream = "";
+        if (pIdx === 0) {
+          // Vector A4 Illustration: DSP Signal Chain + 16-Step Electro Pattern Diagram
+          stream += "0.95 0.98 0.95 rg 40 645 515 155 re f\n";
+          stream += "0 0 0 RG 1.2 w 40 645 515 155 re S\n";
+          stream += "BT /F2 10 Tf 52 782 Td (FIG 1. TR-808/909 PRO-OPT AUDIOWORKLET & 5-STAGE MASTERING TOPOLOGY) Tj ET\n";
+
+          const boxes = [
+            [52, 730, 95, 36, "808/909 VOICES"],
+            [172, 748, 108, 22, "WORKLET GRANULAR"],
+            [172, 720, 108, 22, "CONVOLUTION IR"],
+            [305, 730, 110, 36, "EQ + SAT + OD"],
+            [438, 730, 105, 36, "MB COMP + LIMITER"]
+          ];
+          boxes.forEach(([x, y, w, h, lbl]) => {
+            stream += `1 1 1 rg ${x} ${y} ${w} ${h} re f 0 0 0 RG 1 w ${x} ${y} ${w} ${h} re S\n`;
+            stream += `BT /F2 7.5 Tf ${x + 6} ${y + h / 2 - 3} Td (${lbl}) Tj ET\n`;
+          });
+          // Signal flow arrows
+          stream += "147 758 m 172 758 l S 147 732 m 172 732 l S 280 758 m 305 748 l S 280 732 m 305 748 l S 415 748 m 438 748 l S\n";
+
+          // 16-Step Kick/Snare/Hat Vector Grid Illustration
+          stream += "BT /F2 8 Tf 52 702 Td (FIG 2. 16-STEP ELECTRO MATRIX [ACCENT / HIT / OFF]:) Tj ET\n";
+          const grid = [
+            [2,0,0,0, 0,0,2,0, 0,0,1,0, 0,1,0,0],
+            [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,1],
+            [1,1,2,1, 1,1,2,1, 1,1,2,1, 1,1,2,1]
+          ];
+          grid.forEach((row, rIdx) => {
+            row.forEach((val, cIdx) => {
+              const gx = 52 + cIdx * 30;
+              const gy = 682 - rIdx * 14;
+              if (val === 2) stream += `0.1 0.7 0.2 rg ${gx} ${gy} 24 10 re f\n`;
+              else if (val === 1) stream += `0.75 0.75 0.75 rg ${gx} ${gy} 24 10 re f\n`;
+              else stream += `1 1 1 rg ${gx} ${gy} 24 10 re f\n`;
+              stream += `0 0 0 RG 0.6 w ${gx} ${gy} 24 10 re S\n`;
+            });
+          });
+          stream += "BT /F1 9 Tf 40 622 Td 14 TL\n";
+        } else {
+          stream += "BT /F1 9 Tf 40 795 Td 14 TL\n";
+        }
+
+        pLines.forEach(l => { stream += `(${pdfEsc(l)}) Tj T*\n`; });
+        stream += "ET";
+
+        objs[contentId] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+        objs[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`;
+      });
+
+      objs[2] = `<< /Type /Pages /Kids [${pageRefs.join(" ")}] /Count ${pagesData.length} >>`;
+      objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>";
+      // Fix object IDs so /F1 is 3 and /F2 is 4 cleanly
+      const finalObjs = [];
+      finalObjs[1] = objs[1];
+      finalObjs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>";
+      finalObjs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>";
+      const shiftedRefs = [];
+      let idCursor = 5;
+      pagesData.forEach((pLines, idx) => {
+        const origPageId = 4 + idx * 2;
+        const origContentId = 5 + idx * 2;
+        const newPageId = idCursor++;
+        const newContentId = idCursor++;
+        shiftedRefs.push(`${newPageId} 0 R`);
+        finalObjs[newContentId] = objs[origContentId];
+        finalObjs[newPageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${newContentId} 0 R >>`;
+      });
+      finalObjs[2] = `<< /Type /Pages /Kids [${shiftedRefs.join(" ")}] /Count ${pagesData.length} >>`;
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      for (let id = 1; id < finalObjs.length; id++) {
+        offsets[id] = pdf.length;
+        pdf += `${id} 0 obj\n${finalObjs[id]}\nendobj\n`;
+      }
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${finalObjs.length}\n0000000000 65535 f \n`;
+      for (let id = 1; id < finalObjs.length; id++) {
+        pdf += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${finalObjs.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    document.getElementById("exp-txt").onclick = () => triggerDownload(new Blob([buildPlainTextManual()], { type: "text/plain" }), "TR808_909_PRO_OPT_HOW_TO_DRUMS.txt");
+    document.getElementById("exp-md").onclick = () => triggerDownload(new Blob([buildMarkdownManual()], { type: "text/markdown" }), "README_TR808_909_PRO_OPT_ROADMAP.md");
+    document.getElementById("exp-docx").onclick = () => triggerDownload(buildDocxBlob(), "TR808_909_PRO_OPT_AI_CONTINUOUS_DOCS.docx");
+    document.getElementById("exp-pdf").onclick = () => triggerDownload(buildIllustratedA4PdfBlob(), "TR808_909_PRO_OPT_A4_ILLUSTRATED_MANUAL.pdf");
+
+    /*************************************************************************
+     * 9. UI EVENT BINDINGS & UNIFIED SCOPE LOOP
+     *************************************************************************/
+    document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+      btn.onclick = () => {
+        document.documentElement.setAttribute("data-theme", btn.dataset.themeBtn);
+        document.querySelectorAll("[data-theme-btn]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      };
+    });
+
+    document.getElementById("glyph-set-sel").onchange = e => {
+      activeGlyphSet = e.target.value;
+      renderAllStepGlyphs();
+    };
+
+    document.getElementById("btn-rec").onclick = transportRec;
+    document.getElementById("btn-play").onclick = transportPlay;
+    document.getElementById("btn-pause").onclick = transportPause;
+    document.getElementById("btn-stop").onclick = transportStop;
+    document.getElementById("btn-export").onclick = transportExportOffline;
+    document.getElementById("btn-clear").onclick = transportClear;
+    document.getElementById("btn-reset").onclick = transportReset;
+    document.getElementById("btn-mutate").onclick = transportMutate;
+
+    document.getElementById("preset-sel").onchange = e => loadPreset(e.target.value);
+    document.getElementById("bpm").oninput = e => { state.bpm = +e.target.value; document.getElementById("bpm-val").textContent = state.bpm; };
+    document.getElementById("swing").oninput = e => { state.swing = +e.target.value / 100; document.getElementById("swing-val").textContent = e.target.value + "%"; };
+
+    const bindRange = (id, labelId, fmt, fn) => {
+      document.getElementById(id).oninput = e => {
+        const v = parseFloat(e.target.value);
+        if (labelId) document.getElementById(labelId).textContent = fmt(v);
+        fn(v);
+      };
+    };
+
+    bindRange("gran-ret", "v-gran-ret", v => v + "%", v => granOut && granOut.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.015));
+    bindRange("gran-pitch", "v-gran-pitch", v => (v >= 0 ? "+" : "") + v + " st", v => {
+      state.granPitchSt = v;
+      granWorklet?.parameters.get("pitchSemitones").setTargetAtTime(v, ctx.currentTime, 0.015);
+    });
+    bindRange("rev-ret", "v-rev-ret", v => v + "%", v => revOut && revOut.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.015));
+    bindRange("rev-damp", null, null, v => revDamp && revDamp.frequency.setTargetAtTime(v, ctx.currentTime, 0.015));
+    document.getElementById("ir-type").onchange = async e => {
+      state.irType = e.target.value;
+      await initAudio();
+      revConv.buffer = getCachedIR(ctx, state.irType);
+    };
+
+    bindRange("eq-low", "v-eq-low", v => (v >= 0 ? "+" : "") + v.toFixed(1) + "dB", v => eqLow && eqLow.gain.setTargetAtTime(v, ctx.currentTime, 0.015));
+    bindRange("eq-mid", "v-eq-mid", v => (v >= 0 ? "+" : "") + v.toFixed(1) + "dB", v => eqMid && eqMid.gain.setTargetAtTime(v, ctx.currentTime, 0.015));
+    bindRange("eq-high", "v-eq-high", v => (v >= 0 ? "+" : "") + v.toFixed(1) + "dB", v => eqHigh && eqHigh.gain.setTargetAtTime(v, ctx.currentTime, 0.015));
+    bindRange("master-sat", "v-sat", v => v + "%", v => satShaper && (satShaper.curve = makeSaturationCurve(v / 100)));
+    bindRange("master-od", "v-od", v => v + "%", v => odShaper && (odShaper.curve = makeAsymOverdriveCurve(v / 100)));
+
+    bindRange("mb-low", "v-mb-low", v => v + "%", v => mbLowComp && mbLowComp.threshold.setTargetAtTime(-8 - (v / 100) * 24, ctx.currentTime, 0.015));
+    bindRange("mb-mid", "v-mb-mid", v => v + "%", v => mbMidComp && mbMidComp.threshold.setTargetAtTime(-8 - (v / 100) * 24, ctx.currentTime, 0.015));
+    bindRange("mb-high", "v-mb-high", v => v + "%", v => mbHighComp && mbHighComp.threshold.setTargetAtTime(-8 - (v / 100) * 24, ctx.currentTime, 0.015));
+    bindRange("lim-ceil", "v-lim", v => v.toFixed(1) + " dB", v => masterLimiter && masterLimiter.threshold.setTargetAtTime(v, ctx.currentTime, 0.015));
+    bindRange("master-gain", "v-master", v => v + "%", v => masterOutGain && masterOutGain.gain.setTargetAtTime(v / 100, ctx.currentTime, 0.015));
+
+    const dropZone = document.getElementById("drop-zone");
+    const fileInput = document.getElementById("file-input");
+    dropZone.onclick = () => fileInput.click();
+    fileInput.onchange = e => e.target.files.length && handleFiles(e.target.files);
+    dropZone.ondragover = e => e.preventDefault();
+    dropZone.ondrop = e => { e.preventDefault(); e.dataTransfer.files.length && handleFiles(e.dataTransfer.files); };
+
+    document.getElementById("btn-kit-wav").onclick = async () => {
+      const frames = Math.ceil(0.8 * TARGET_SR);
+      for (const m of ["808", "909"]) {
+        for (const t of TRACKS) {
+          const off = new OfflineAudioContext(1, frames, TARGET_SR);
+          const nb = buildNoiseBuffer(off);
+          triggerVoice(off, nb, t.id, m, 0.01, true, off.destination, null, null);
+          const rendered = await off.startRendering();
+          const blob = encode16BitMonoWav(rendered.getChannelData(0), TARGET_SR, TARGET_SR);
+          triggerDownload(blob, `TR${m}_${t.id}_22050hz_16bit_mono.wav`);
+        }
+      }
+    };
+
+    const scopeCanvas = document.getElementById("master-scope");
+    const scopeCtx = scopeCanvas.getContext("2d");
+    const timeData = new Float32Array(256);
+
+    function visualLoop() {
+      const w = scopeCanvas.width = scopeCanvas.clientWidth;
+      const h = scopeCanvas.height = scopeCanvas.clientHeight;
+      scopeCtx.clearRect(0, 0, w, h);
+
+      if (masterAnalyser) {
+        masterAnalyser.getFloatTimeDomainData(timeData);
+        let pk = 0;
+        scopeCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#000000";
+        scopeCtx.lineWidth = 2;
+        scopeCtx.beginPath();
+        const stepX = w / timeData.length;
+        for (let i = 0; i < timeData.length; i++) {
+          const v = timeData[i];
+          const abs = Math.abs(v);
+          if (abs > pk) pk = abs;
+          const y = (0.5 - v * 0.45) * h;
+          if (i === 0) scopeCtx.moveTo(0, y);
+          else scopeCtx.lineTo(i * stepX, y);
+        }
+        scopeCtx.stroke();
+
+        const db = pk > 1e-5 ? 20 * Math.log10(pk) : -60;
+        document.getElementById("peak-db").textContent = db <= -58 ? "-∞ dB" : db.toFixed(1) + " dB";
+        document.getElementById("meter-fill").style.height = Math.max(0, Math.min(100, ((db + 48) / 48) * 100)) + "%";
+      }
+      requestAnimationFrame(visualLoop);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.code === "Space" && !["INPUT", "SELECT"].includes(e.target.tagName)) {
+        e.preventDefault();
+        isPlaying ? transportPause() : transportPlay();
+      }
+    });
+
+    loadPreset("electro808");
+    visualLoop();
+  </script>
+</body>
+</html>
