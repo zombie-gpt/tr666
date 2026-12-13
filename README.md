@@ -1,13 +1,11 @@
 
 # Hello! #
 
-* []-[] [] []D  []-[] (][) []D *
-
 ## []-[] [] []D - []-[] (][) []D ##
 
 TR-666 ALIEN IDM
 
-# TR666
+# TR666 #
 
 / ['Freak' by LFO vocoder speech:] / 
 
